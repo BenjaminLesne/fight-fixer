@@ -27,6 +27,10 @@ Feature: Fight Fixer MVP
 - Convex mutations are atomic — multiple inserts in one handler need no explicit transaction
 - `authComponent.getAnyUserById(ctx, userId)` to look up any user's info (name, email) — works in queries and mutations
 - participantId is v.string() — cast to `Id<'contacts'>` when using ctx.db.get() for contact lookups
+- Frontend Convex queries: `useSuspenseQuery(convexQuery(api.module.fn, args))` from `@convex-dev/react-query` + `@tanstack/react-query`
+- convex/_generated/api.d.ts must be manually updated to include new modules (contacts, fights) when `convex dev` can't run — add `import type * as moduleName from '../moduleName.js'` + entry in `ApiFromModules`
+- Convex API import from frontend: `import { api } from '../../../../convex/_generated/api'` (relative path from route files)
+- Use Suspense boundary around components that call useSuspenseQuery — provide Skeleton fallback
 ---
 
 ## 2026-02-21 - US-001
@@ -151,4 +155,21 @@ Feature: Fight Fixer MVP
   - _authenticated layout route pattern: createFileRoute('/_authenticated') + beforeLoad with redirect + Outlet component
   - context.isAuthenticated is set in __root.tsx beforeLoad — available to all child routes via context
   - Shadcn components need ESLint --fix after install for import/consistent-type-specifier-style rule
+---
+
+## 2026-02-21 - US-009
+- Implemented fight list page at /fights with real-time data from getMyFights query
+- Suspense boundary with Skeleton loading fallback (3 placeholder cards)
+- Empty state with Swords icon and "New Fight" CTA
+- Fight cards show: name, date (formatted), participant name badges, intensity stars (1-5 amber), fixed badge (green if >=4)
+- Cards link to /fights/$fightId via TanStack Router Link with params
+- "New Fight" button in page header
+- Updated convex/_generated/api.d.ts to include fights + contacts modules (stale from previous backend-only stories)
+- / already redirects to /fights (done in US-008)
+- Files changed: src/routes/_authenticated/fights/index.tsx, convex/_generated/api.d.ts
+- **Learnings for future iterations:**
+  - convex/_generated/api.d.ts must be manually updated when new Convex modules are added and `convex dev` can't run
+  - `useSuspenseQuery(convexQuery(api.module.fn, {}))` is the pattern for Convex queries in TanStack Start
+  - Wrap useSuspenseQuery components in Suspense with Skeleton fallback
+  - Browser verification requires running Convex backend — sign-up/sign-in won't work without it
 ---

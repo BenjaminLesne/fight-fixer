@@ -150,8 +150,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 9,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Fight list page with Suspense + useSuspenseQuery(convexQuery). Cards show name, date, participant badges, intensity stars, fixed badge. Empty state with CTA. Loading skeleton. / redirects to /fights (already done in US-008). Updated convex/_generated/api.d.ts to include fights + contacts modules for type-safe frontend queries."
     },
     {
       "id": "US-010",
