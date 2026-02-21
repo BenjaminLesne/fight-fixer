@@ -13,6 +13,8 @@ Feature: Fight Fixer MVP
 - Convex component config in convex/convex.config.ts — registers betterAuth component
 - convex/_generated/ is excluded from ESLint via eslint.config.js ignores
 - Header component with sidebar drawer in src/components/Header.tsx
+- Convex schema: use `v.id('tableName')` for foreign keys, `v.union(v.literal())` for enums, `v.optional()` for nullable fields
+- Use `npx tsc --noEmit` for typecheck (no `typecheck` script in package.json)
 - Tailwind CSS v4 via @tailwindcss/vite plugin
 - Vite 7 + React 19 + TypeScript strict mode
 - tsconfig.json needs BOTH `@/*` and `#/*` paths — code uses `#/*` imports (package.json imports field)
@@ -52,4 +54,19 @@ Feature: Fight Fixer MVP
   - The component exposes `authComponent.adapter(ctx)` for the database adapter and `authComponent.getAuthUser(ctx)` for user queries
   - ConvexBetterAuthProvider needs initialToken from SSR for hydration — use createServerFn + getToken()
   - convex/_generated/ .js files must be excluded from ESLint when using typed-linting (parserOptions.project)
+---
+
+## 2026-02-21 - US-003
+- Defined full Convex schema in convex/schema.ts with 5 tables: fights, fightParticipants, fightResponses, fightResponseRevisions, contacts
+- fights: name, date, createdBy, createdAt + index by_createdBy
+- fightParticipants: fightId (id ref), participantType (union 'user'|'contact'), participantId + indexes by_fightId, by_participantId
+- fightResponses: fightId, responderId, facts, myPov, partnerPov, intensity, seriousness, conclusion, fixed, createdAt, updatedAt + indexes by_fightId, by_responderId
+- fightResponseRevisions: fightResponseId (id ref), all response field snapshots, createdAt + index by_fightResponseId
+- contacts: name, createdBy, linkedUserId (optional) + index by_createdBy
+- Files changed: convex/schema.ts
+- **Learnings for future iterations:**
+  - Convex uses `v.id('tableName')` for foreign key references — ensures referential integrity
+  - Use `v.union(v.literal('a'), v.literal('b'))` for string enum fields in Convex
+  - `v.optional()` for nullable fields
+  - Cannot run `convex codegen` or `convex dev` without cloud auth — typecheck is sufficient for schema validation in agent context
 ---

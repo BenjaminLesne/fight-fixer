@@ -54,8 +54,8 @@
         "Typecheck passes"
       ],
       "priority": 3,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Schema uses v.id() references for foreign keys, v.union(v.literal()) for enums. Indexes on createdBy, fightId, responderId, participantId."
     },
     {
       "id": "US-004",
