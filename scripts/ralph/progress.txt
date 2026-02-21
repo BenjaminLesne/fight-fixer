@@ -35,6 +35,9 @@ Feature: Fight Fixer MVP
 - Custom StarRating component at src/components/star-rating.tsx — reusable for intensity/seriousness fields
 - For controlled form fields (StarRating, Slider), use react-hook-form `Controller` component
 - Zod `.default()` creates optional input types that conflict with useForm — use plain strings with defaultValues instead
+- Convex mutations from frontend: `useConvexMutation(api.module.fn)` from `@convex-dev/react-query`
+- Combine `convexQuery` + `useConvexMutation` into single import from `@convex-dev/react-query` to avoid ESLint no-duplicates
+- PartnerCombobox reusable component at src/components/partner-combobox.tsx — multi-select with inline contact creation
 ---
 
 ## 2026-02-21 - US-001
@@ -195,4 +198,24 @@ Feature: Fight Fixer MVP
   - react-hook-form Controller is needed for custom controlled components (StarRating, Slider) — `register()` only works for native form elements
   - Shadcn Slider value/onValueChange uses arrays (e.g., `value={[field.value]}`, `onValueChange={([v]) => ...}`)
   - Browser verification blocked without Convex backend — manual verification needed
+---
+
+## 2026-02-21 - US-011
+- Built multi-select PartnerCombobox component (src/components/partner-combobox.tsx) using shadcn Command + Popover
+- Combobox shows contacts from getMyContacts query, with inline "Create contact: [name]" option
+- Installed shadcn popover, command, dialog components
+- Integrated combobox into Create Fight form in Details card
+- Implemented form submission: calls createFight mutation with all form data + selected participants
+- On success: toast notification + redirect to /fights/$fightId
+- Loading/disabled state on submit button while saving
+- Wrapped form in Suspense (contacts query needs it) with Skeleton fallback
+- Used useConvexMutation from @convex-dev/react-query for mutations
+- Files changed: package.json, pnpm-lock.yaml, src/routes/_authenticated/fights/new.tsx, src/components/partner-combobox.tsx, src/components/ui/popover.tsx, src/components/ui/command.tsx, src/components/ui/dialog.tsx
+- **Learnings for future iterations:**
+  - `useConvexMutation(api.module.fn)` for Convex mutations from frontend — re-exported from @convex-dev/react-query
+  - Combine convexQuery + useConvexMutation imports from same package to avoid ESLint import/no-duplicates
+  - Separate `type` imports from value imports for ESLint import/consistent-type-specifier-style rule
+  - @convex-dev/better-auth has no listUsers/getAllUsers API — only getAnyUserById for individual lookups
+  - Shadcn Command uses cmdk under the hood — set shouldFilter={false} for manual filtering
+  - Participants managed as React state outside react-hook-form since it's a dynamic list, not a simple field
 ---

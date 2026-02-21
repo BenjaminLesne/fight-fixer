@@ -1,7 +1,11 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { useState, Suspense } from 'react'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { convexQuery, useConvexMutation } from '@convex-dev/react-query'
+import { api } from '../../../../convex/_generated/api'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { Textarea } from '#/components/ui/textarea'
@@ -14,6 +18,10 @@ import {
   CardTitle,
 } from '#/components/ui/card'
 import { StarRating } from '#/components/star-rating'
+import type { Participant } from '#/components/partner-combobox'
+import { PartnerCombobox } from '#/components/partner-combobox'
+import { toast } from 'sonner'
+import { Skeleton } from '#/components/ui/skeleton'
 
 export const Route = createFileRoute('/_authenticated/fights/new')({
   component: NewFightPage,
@@ -78,6 +86,36 @@ function toLocalDatetimeString(date: Date): string {
 }
 
 function NewFightPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-6 max-w-2xl mx-auto">
+          <Skeleton className="h-8 w-40 mb-6" />
+          <div className="flex flex-col gap-6">
+            <Skeleton className="h-48 w-full rounded-lg" />
+            <Skeleton className="h-64 w-full rounded-lg" />
+            <Skeleton className="h-48 w-full rounded-lg" />
+          </div>
+        </div>
+      }
+    >
+      <NewFightForm />
+    </Suspense>
+  )
+}
+
+function NewFightForm() {
+  const navigate = useNavigate()
+  const [participants, setParticipants] = useState<Participant[]>([])
+  const [submitting, setSubmitting] = useState(false)
+
+  const { data: contacts } = useSuspenseQuery(
+    convexQuery(api.contacts.getMyContacts, {})
+  )
+
+  const createFight = useConvexMutation(api.fights.createFight)
+  const createContact = useConvexMutation(api.contacts.createContact)
+
   const {
     register,
     control,
@@ -101,8 +139,35 @@ function NewFightPage() {
 
   const fixedValue = watch('fixed')
 
-  const onSubmit = (_data: FightFormValues) => {
-    // Submission handled in US-011
+  const handleCreateContact = async (name: string): Promise<string> => {
+    const contactId = await createContact({ name })
+    return contactId
+  }
+
+  const onSubmit = async (data: FightFormValues) => {
+    setSubmitting(true)
+    try {
+      const fightId = await createFight({
+        name: data.name,
+        date: new Date(data.date).getTime(),
+        participants: participants.map((p) => ({ type: p.type, id: p.id })),
+        facts: data.facts,
+        myPov: data.myPov,
+        partnerPov: data.partnerPov,
+        intensity: data.intensity,
+        seriousness: data.seriousness,
+        conclusion: data.conclusion,
+        fixed: data.fixed,
+      })
+      toast.success('Fight logged')
+      await navigate({ to: '/fights/$fightId', params: { fightId } })
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to create fight'
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -110,7 +175,7 @@ function NewFightPage() {
       <h1 className="text-2xl font-bold mb-6">New Fight</h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-        {/* Fight name & date */}
+        {/* Fight name, date & partners */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Details</CardTitle>
@@ -124,7 +189,9 @@ function NewFightPage() {
                 {...register('name')}
               />
               {errors.name && (
-                <p className="text-sm text-destructive">{errors.name.message}</p>
+                <p className="text-sm text-destructive">
+                  {errors.name.message}
+                </p>
               )}
             </div>
 
@@ -136,8 +203,20 @@ function NewFightPage() {
                 {...register('date')}
               />
               {errors.date && (
-                <p className="text-sm text-destructive">{errors.date.message}</p>
+                <p className="text-sm text-destructive">
+                  {errors.date.message}
+                </p>
               )}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label>Partners</Label>
+              <PartnerCombobox
+                contacts={contacts}
+                selected={participants}
+                onChange={setParticipants}
+                onCreateContact={handleCreateContact}
+              />
             </div>
           </CardContent>
         </Card>
@@ -284,9 +363,8 @@ function NewFightPage() {
           </CardContent>
         </Card>
 
-        {/* Submit placeholder — actual submission in US-011 */}
-        <Button type="submit" size="lg">
-          Log Fight
+        <Button type="submit" size="lg" disabled={submitting}>
+          {submitting ? 'Saving...' : 'Log Fight'}
         </Button>
       </form>
     </div>

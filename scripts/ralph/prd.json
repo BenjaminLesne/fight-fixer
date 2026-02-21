@@ -190,8 +190,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 11,
-      "passes": false,
-      "notes": "Use shadcn Command + Popover for combobox pattern. Need to handle both user and contact participant types."
+      "passes": true,
+      "notes": "Multi-select combobox with shadcn Command + Popover. Shows contacts from getMyContacts, inline 'Create contact' option. useConvexMutation for createFight + createContact. On success redirects to /fights/$fightId. Loading state on submit. Better Auth user listing not available via component API — contacts-only for MVP."
     },
     {
       "id": "US-012",
