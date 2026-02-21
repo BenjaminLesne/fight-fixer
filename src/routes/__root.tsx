@@ -11,6 +11,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { ConvexBetterAuthProvider } from '@convex-dev/better-auth/react'
 
 import Header from '../components/Header'
+import { Toaster } from '#/components/ui/sonner'
 import { authClient } from '../lib/auth-client'
 import { getToken } from '../lib/auth-server'
 
@@ -69,6 +70,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <Header />
         {children}
+        <Toaster />
         <TanStackDevtools
           config={{ position: 'bottom-right' }}
           plugins={[

@@ -9,54 +9,141 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedFightsIndexRouteImport } from './routes/_authenticated/fights/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AuthenticatedFightsNewRouteImport } from './routes/_authenticated/fights/new'
+import { Route as AuthenticatedFightsFightIdRouteImport } from './routes/_authenticated/fights/$fightId'
 
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedFightsIndexRoute =
+  AuthenticatedFightsIndexRouteImport.update({
+    id: '/fights/',
+    path: '/fights/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedFightsNewRoute = AuthenticatedFightsNewRouteImport.update({
+  id: '/fights/new',
+  path: '/fights/new',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedFightsFightIdRoute =
+  AuthenticatedFightsFightIdRouteImport.update({
+    id: '/fights/$fightId',
+    path: '/fights/$fightId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/sign-in': typeof SignInRoute
+  '/fights/$fightId': typeof AuthenticatedFightsFightIdRoute
+  '/fights/new': typeof AuthenticatedFightsNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/fights/': typeof AuthenticatedFightsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/sign-in': typeof SignInRoute
+  '/fights/$fightId': typeof AuthenticatedFightsFightIdRoute
+  '/fights/new': typeof AuthenticatedFightsNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/fights': typeof AuthenticatedFightsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/sign-in': typeof SignInRoute
+  '/_authenticated/fights/$fightId': typeof AuthenticatedFightsFightIdRoute
+  '/_authenticated/fights/new': typeof AuthenticatedFightsNewRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_authenticated/fights/': typeof AuthenticatedFightsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/sign-in'
+    | '/fights/$fightId'
+    | '/fights/new'
+    | '/api/auth/$'
+    | '/fights/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/auth/$'
-  id: '__root__' | '/' | '/api/auth/$'
+  to:
+    | '/'
+    | '/sign-in'
+    | '/fights/$fightId'
+    | '/fights/new'
+    | '/api/auth/$'
+    | '/fights'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/sign-in'
+    | '/_authenticated/fights/$fightId'
+    | '/_authenticated/fights/new'
+    | '/api/auth/$'
+    | '/_authenticated/fights/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  SignInRoute: typeof SignInRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/fights/': {
+      id: '/_authenticated/fights/'
+      path: '/fights'
+      fullPath: '/fights/'
+      preLoaderRoute: typeof AuthenticatedFightsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -65,11 +152,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/fights/new': {
+      id: '/_authenticated/fights/new'
+      path: '/fights/new'
+      fullPath: '/fights/new'
+      preLoaderRoute: typeof AuthenticatedFightsNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/fights/$fightId': {
+      id: '/_authenticated/fights/$fightId'
+      path: '/fights/$fightId'
+      fullPath: '/fights/$fightId'
+      preLoaderRoute: typeof AuthenticatedFightsFightIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedFightsFightIdRoute: typeof AuthenticatedFightsFightIdRoute
+  AuthenticatedFightsNewRoute: typeof AuthenticatedFightsNewRoute
+  AuthenticatedFightsIndexRoute: typeof AuthenticatedFightsIndexRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedFightsFightIdRoute: AuthenticatedFightsFightIdRoute,
+  AuthenticatedFightsNewRoute: AuthenticatedFightsNewRoute,
+  AuthenticatedFightsIndexRoute: AuthenticatedFightsIndexRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  SignInRoute: SignInRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
