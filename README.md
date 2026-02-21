@@ -1,273 +1,126 @@
-Welcome to your new TanStack Start app!
+# Fight Fixer
 
-**Convex Dashboard:** https://dashboard.convex.dev/t/benjaminlesne/fight-fixer/disciplined-chameleon-859
+Couples fight resolution app. Each partner logs their perspective on a fight, then both sides are revealed for comparison.
 
-# Getting Started
+## Tech Stack
 
-To run this application:
+- **Frontend**: TanStack Start (React 19) + TanStack Router (file-based) + Vite + Nitro SSR
+- **Backend**: Convex (real-time DB + serverless functions)
+- **Auth**: Better Auth via `@convex-dev/better-auth` (email/password, no email verification)
+- **Styling**: Tailwind CSS v4 + shadcn/ui + Radix UI
+- **Forms**: React Hook Form + Zod validation
+- **Hosting**: Vercel (frontend) + Convex Cloud (backend)
+
+## Architecture
+
+```
+src/
+  routes/             # TanStack file-based routes
+    __root.tsx        # Root layout
+    _authenticated.tsx # Auth guard layout
+    _authenticated/
+      fights/         # Fight CRUD pages
+        index.tsx     # Fight list
+        new.tsx       # Create fight
+        $fightId.tsx  # Fight detail (respond + reveal)
+    sign-in.tsx
+  lib/
+    auth-server.ts    # Server-side auth (convexBetterAuthReactStart)
+  components/ui/      # shadcn components
+  integrations/convex/ # Convex provider setup
+
+convex/
+  schema.ts           # DB schema (fights, fightParticipants, fightResponses, fightResponseRevisions, contacts)
+  fights.ts           # Fight queries/mutations
+  contacts.ts         # Contact queries/mutations
+  auth.ts             # Better Auth config (uses SITE_URL env var)
+  http.ts             # HTTP routes (auth endpoints)
+  auth.config.ts      # Convex auth config
+```
+
+## Data Model
+
+- **fights**: name, date, createdBy
+- **fightParticipants**: links fights to users/contacts (participantType: user|contact)
+- **fightResponses**: each participant's perspective (facts, myPov, partnerPov, intensity, seriousness, conclusion, fixed)
+- **fightResponseRevisions**: edit history for responses
+- **contacts**: user's partner list (name, createdBy, optional linkedUserId)
+
+## Getting Started
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev          # starts Vite dev server on :3000 + Convex dev
 ```
 
-# Building For Production
+Convex dev server starts automatically via `convex.config.ts`.
 
-To build this application for production:
+## Environment Variables
+
+### `.env.local` (local dev)
 
 ```bash
-pnpm build
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=<generate with: openssl rand -hex 32>
+CONVEX_DEPLOYMENT=dev:disciplined-chameleon-859
+VITE_CONVEX_URL=https://disciplined-chameleon-859.eu-west-1.convex.cloud
+VITE_CONVEX_SITE_URL=https://disciplined-chameleon-859.eu-west-1.convex.site
+VITE_SITE_URL=http://localhost:3000
 ```
 
-## Testing
+### Convex env vars (set via `npx convex env set KEY VALUE [--prod]`)
 
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
+The Convex backend reads these at runtime:
+- `SITE_URL` - used in `convex/auth.ts` for Better Auth `baseURL`
+
+### Vercel env vars (production)
+
+| Variable | Description |
+|---|---|
+| `CONVEX_DEPLOYMENT` | `prod:affable-sheep-35` |
+| `VITE_CONVEX_URL` | `https://affable-sheep-35.eu-west-1.convex.cloud` |
+| `VITE_CONVEX_SITE_URL` | `https://affable-sheep-35.eu-west-1.convex.site` |
+| `VITE_SITE_URL` | Production domain URL |
+| `BETTER_AUTH_URL` | Same as `VITE_SITE_URL` |
+| `BETTER_AUTH_SECRET` | Unique secret for prod |
+
+## Deployments
+
+| Environment | Convex | Frontend |
+|---|---|---|
+| Dev | `disciplined-chameleon-859` (eu-west-1) | `localhost:3000` |
+| Prod | `affable-sheep-35` (eu-west-1) | https://fight-fixer.vercel.app |
+
+**Convex Dashboard**: https://dashboard.convex.dev/t/benjaminlesne/fight-fixer
+
+### Deploy Commands
 
 ```bash
-pnpm test
+# Deploy Convex backend to prod
+npx convex deploy --yes
+
+# Deploy frontend to Vercel
+vercel --prod
+
+# Set Convex prod env vars
+npx convex env set SITE_URL https://your-domain.vercel.app --prod
 ```
 
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Uninstall the packages: `pnpm add @tailwindcss/vite tailwindcss --dev`
-
-## Linting & Formatting
-
-
-This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
+## Scripts
 
 ```bash
-pnpm lint
-pnpm format
-pnpm check
+pnpm dev        # Dev server
+pnpm build      # Production build
+pnpm test       # Vitest
+pnpm lint       # ESLint
+pnpm format     # Prettier check
+pnpm check      # Prettier write + ESLint fix
 ```
 
+## UI Components
 
-## Setting up Better Auth
-
-1. Generate and set the `BETTER_AUTH_SECRET` environment variable in your `.env.local`:
-
-   ```bash
-   pnpm dlx @better-auth/cli secret
-   ```
-
-2. Visit the [Better Auth documentation](https://www.better-auth.com) to unlock the full potential of authentication in your app.
-
-### Adding a Database (Optional)
-
-Better Auth can work in stateless mode, but to persist user data, add a database:
-
-```typescript
-// src/lib/auth.ts
-import { betterAuth } from "better-auth";
-import { Pool } from "pg";
-
-export const auth = betterAuth({
-  database: new Pool({
-    connectionString: process.env.DATABASE_URL,
-  }),
-  // ... rest of config
-});
-```
-
-Then run migrations:
-
-```bash
-pnpm dlx @better-auth/cli migrate
-```
-
-
-## T3Env
-
-- You can use T3Env to add type safety to your environment variables.
-- Add Environment variables to the `src/env.mjs` file.
-- Use the environment variables in your code.
-
-### Usage
-
-```ts
-import { env } from "#/env";
-
-console.log(env.VITE_APP_TITLE);
-```
-
-
-
-
-
-## Shadcn
-
-Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
+Add shadcn components:
 
 ```bash
 pnpm dlx shadcn@latest add button
 ```
-
-
-## Setting up Convex
-
-- Set the `VITE_CONVEX_URL` and `CONVEX_DEPLOYMENT` environment variables in your `.env.local`. (Or run `pnpm dlx convex init` to set them automatically.)
-- Run `pnpm dlx convex dev` to start the Convex server.
-
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
