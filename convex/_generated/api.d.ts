@@ -14,6 +14,8 @@ import type {
   FunctionReference,
 } from 'convex/server'
 import type * as auth from '../auth.js'
+import type * as contacts from '../contacts.js'
+import type * as fights from '../fights.js'
 import type * as http from '../http.js'
 import type { ComponentApi as BetterAuthComponentApi } from '@convex-dev/better-auth/dist/component/_generated/component.js'
 
@@ -27,6 +29,8 @@ import type { ComponentApi as BetterAuthComponentApi } from '@convex-dev/better-
  */
 declare const fullApi: ApiFromModules<{
   auth: typeof auth
+  contacts: typeof contacts
+  fights: typeof fights
   http: typeof http
 }>
 export declare const api: FilterApi<
