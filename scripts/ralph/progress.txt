@@ -115,3 +115,16 @@ Feature: Fight Fixer MVP
   - To merge fights from two sources (creator + participant), use a Set of IDs to deduplicate
   - Convex query handlers support calling component queries via ctx.runQuery internally
 ---
+
+## 2026-02-21 - US-007
+- Implemented updateResponse mutation in convex/fights.ts
+- Archives current response values to fightResponseRevisions before updating
+- Validates caller owns the response (responderId === identity.subject)
+- Updates all editable fields + sets updatedAt to Date.now()
+- Returns the updated response via ctx.db.get() after patch
+- Files changed: convex/fights.ts
+- **Learnings for future iterations:**
+  - ctx.db.patch() updates specific fields on a document — ideal for partial updates
+  - Archive-then-update pattern: insert revision first, then patch the original — both in same mutation = atomic
+  - Use response.updatedAt as the revision's createdAt to track when that version was last active
+---

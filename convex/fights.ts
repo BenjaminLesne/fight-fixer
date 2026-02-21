@@ -136,6 +136,56 @@ export const getMyFights = query({
   },
 })
 
+export const updateResponse = mutation({
+  args: {
+    fightResponseId: v.id('fightResponses'),
+    facts: v.string(),
+    myPov: v.string(),
+    partnerPov: v.string(),
+    intensity: v.number(),
+    seriousness: v.number(),
+    conclusion: v.string(),
+    fixed: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity()
+    if (!identity) throw new Error('Not authenticated')
+    const userId = identity.subject
+
+    const response = await ctx.db.get(args.fightResponseId)
+    if (!response) throw new Error('Response not found')
+    if (response.responderId !== userId)
+      throw new Error('Not authorized to edit this response')
+
+    // Archive current values before updating
+    await ctx.db.insert('fightResponseRevisions', {
+      fightResponseId: args.fightResponseId,
+      facts: response.facts,
+      myPov: response.myPov,
+      partnerPov: response.partnerPov,
+      intensity: response.intensity,
+      seriousness: response.seriousness,
+      conclusion: response.conclusion,
+      fixed: response.fixed,
+      createdAt: response.updatedAt,
+    })
+
+    // Update response with new values
+    await ctx.db.patch(args.fightResponseId, {
+      facts: args.facts,
+      myPov: args.myPov,
+      partnerPov: args.partnerPov,
+      intensity: args.intensity,
+      seriousness: args.seriousness,
+      conclusion: args.conclusion,
+      fixed: args.fixed,
+      updatedAt: Date.now(),
+    })
+
+    return await ctx.db.get(args.fightResponseId)
+  },
+})
+
 export const getFight = query({
   args: {
     fightId: v.id('fights'),

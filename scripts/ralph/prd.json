@@ -115,8 +115,8 @@
         "Typecheck passes"
       ],
       "priority": 7,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "convex/fights.ts: updateResponse mutation. Archives current values to fightResponseRevisions before patching. Validates responderId === current user. Returns updated response."
     },
     {
       "id": "US-008",
