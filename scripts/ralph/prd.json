@@ -1,0 +1,249 @@
+{
+  "project": "Fight Fixer",
+  "branchName": "ralph/fight-fixer-mvp",
+  "description": "Fight Fixer MVP - App for logging interpersonal conflicts with multi-party POV, hidden-by-default partner responses, and revision history. Uses Convex, TanStack Start, Shadcn/ui, and Better Auth.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Remove Drizzle/PG infrastructure and demo code",
+      "description": "As a developer, I need to clean up the boilerplate so the project is ready for fight-fixer features.",
+      "acceptanceCriteria": [
+        "Delete src/db/ directory entirely",
+        "Delete drizzle.config.ts",
+        "Remove drizzle-orm, drizzle-kit, pg, @types/pg from package.json dependencies",
+        "Remove all db:* scripts from package.json",
+        "Delete convex/todos.ts",
+        "Remove products and todos tables from convex/schema.ts (leave schema file with empty defineSchema)",
+        "Replace demo landing page content in src/routes/index.tsx with minimal 'Fight Fixer' placeholder",
+        "Run pnpm install after dependency removal",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Set up @convex-dev/better-auth component",
+      "description": "As a developer, I need Better Auth to store users/sessions in Convex so users are queryable from Convex functions.",
+      "acceptanceCriteria": [
+        "Install @convex-dev/better-auth package",
+        "Configure Convex auth component (convex/auth.config.ts or equivalent per package docs)",
+        "Add Better Auth tables to convex/schema.ts via the component",
+        "Update src/lib/auth.ts to use Convex adapter",
+        "Auth handler at /api/auth/$ still works (sign-up, sign-in, sign-out)",
+        "ctx.auth.getUserIdentity() available in Convex functions",
+        "Typecheck passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Check @convex-dev/better-auth docs for exact setup. Current auth is stateless (no DB adapter). BETTER_AUTH_SECRET env var exists but is empty."
+    },
+    {
+      "id": "US-003",
+      "title": "Convex schema for fights, participants, responses, revisions, contacts",
+      "description": "As a developer, I need the database tables to store fights, responses, and contacts.",
+      "acceptanceCriteria": [
+        "fights table: name (string), date (number/timestamp), createdBy (string userId), createdAt (number)",
+        "fightParticipants table: fightId (id reference), participantType (union 'user'|'contact'), participantId (string)",
+        "fightResponses table: fightId (id), responderId (string), facts (string), myPov (string), partnerPov (string), intensity (number 1-5), seriousness (number 1-5), conclusion (string), fixed (number 1-5), createdAt (number), updatedAt (number)",
+        "fightResponseRevisions table: fightResponseId (id), all response field snapshots, createdAt (number)",
+        "contacts table: name (string), createdBy (string userId), linkedUserId (optional string)",
+        "Add appropriate indexes on fightId, responderId, createdBy fields",
+        "pnpm dlx convex dev succeeds with new schema",
+        "Typecheck passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Contact mutations and queries",
+      "description": "As a developer, I need CRUD for contacts so users can manage their custom contact list.",
+      "acceptanceCriteria": [
+        "createContact mutation: creates a contact for the current user, validates authenticated",
+        "getMyContacts query: returns contacts created by the current user, sorted by name",
+        "linkContactToUser mutation: sets linkedUserId on a contact owned by the current user",
+        "All mutations validate caller is authenticated via ctx.auth.getUserIdentity()",
+        "Typecheck passes"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "createFight mutation",
+      "description": "As a developer, I need the createFight mutation so the UI can log new fights.",
+      "acceptanceCriteria": [
+        "createFight mutation accepts: name, date, participantIds (array of {type, id}), and response fields (facts, myPov, partnerPov, intensity, seriousness, conclusion, fixed)",
+        "Creates fight record + fightParticipants entries + creator's fightResponse in one mutation",
+        "Validates caller is authenticated",
+        "Returns the new fightId",
+        "Typecheck passes"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Fight queries - getMyFights and getFight",
+      "description": "As a developer, I need queries to list and view fights.",
+      "acceptanceCriteria": [
+        "getMyFights query: returns fights where current user is creator OR participant, sorted by date desc",
+        "Each fight in list includes: name, date, participant names, creator's intensity and fixed values",
+        "getFight query: returns fight details + all participants (with names) + all responses for a given fightId",
+        "Both queries validate caller is authenticated",
+        "Typecheck passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": "To get participant names, join with contacts table (for type='contact') or user identity (for type='user')."
+    },
+    {
+      "id": "US-007",
+      "title": "updateResponse mutation with revision history",
+      "description": "As a developer, I need the updateResponse mutation so users can edit their fight responses.",
+      "acceptanceCriteria": [
+        "updateResponse mutation accepts fightResponseId + all editable response fields",
+        "Saves current response values to fightResponseRevisions before updating",
+        "Sets updatedAt timestamp on the response",
+        "Validates caller owns the response (responderId matches current user)",
+        "Returns updated response",
+        "Typecheck passes"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Navigation layout with shadcn and auth guard",
+      "description": "As a user, I want navigation links and auth protection so I can move between pages securely.",
+      "acceptanceCriteria": [
+        "Install shadcn components: button, card, input, textarea, label, separator, badge, skeleton, sonner (toast)",
+        "Update Header to show 'Fight Fixer' branding instead of TanStack logo",
+        "Sidebar nav includes: fight list link (/fights), 'New Fight' button",
+        "Active route is visually highlighted in sidebar",
+        "Unauthenticated users are redirected to sign-in page",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": "Keep existing sidebar drawer pattern from Header.tsx. Use shadcn Button for 'New Fight'."
+    },
+    {
+      "id": "US-009",
+      "title": "Fight list page",
+      "description": "As a user, I want to see all my fights in a list so I can review past conflicts.",
+      "acceptanceCriteria": [
+        "Route at /fights (also make / redirect to /fights)",
+        "Shows chronological list (newest first) of fights via getMyFights query",
+        "Each card shows: fight name, date, partner name(s), intensity stars, fixed status",
+        "Clicking a fight card navigates to /fights/$fightId",
+        "Empty state message when no fights exist",
+        "Loading skeleton while data loads",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Create Fight form - layout, text fields, and ratings",
+      "description": "As a user, I want to fill out a form to log a new fight with structured fields.",
+      "acceptanceCriteria": [
+        "Route at /fights/new",
+        "Install react-hook-form and configure with zod resolver",
+        "Form fields: fight name (text, required, max 200), date (datetime picker, default now), facts (textarea, required, max 5000), myPov (textarea, max 5000), partnerPov (textarea, max 5000), conclusion (textarea, max 5000)",
+        "Intensity: custom 1-5 star rating component (labels: 1=calm, 5=screaming)",
+        "Seriousness: custom 1-5 star rating component (labels: 1=trivial, 5=crisis)",
+        "Fixed: 1-5 slider (labels: 1=totally disagree, 5=totally agree)",
+        "Form validation with error messages displayed",
+        "Install shadcn slider component if not already installed",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "Star rating: use lucide-react Star icon, filled/unfilled states. Form does NOT submit yet - that comes in US-011."
+    },
+    {
+      "id": "US-011",
+      "title": "Partner combobox and form submission",
+      "description": "As a user, I want to select who I'm fighting with and submit the fight form.",
+      "acceptanceCriteria": [
+        "Multi-select combo box field on Create Fight form",
+        "Combobox shows Better Auth users + user's contacts from getMyContacts query",
+        "Typing a new name shows 'Create contact: [name]' option",
+        "Selecting 'Create contact' calls createContact before form submission",
+        "Submit button calls createFight mutation with all form data including selected participants",
+        "On success, redirects to /fights/$fightId (the newly created fight)",
+        "Loading state on submit button",
+        "Install shadcn popover and command components for combobox",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": "Use shadcn Command + Popover for combobox pattern. Need to handle both user and contact participant types."
+    },
+    {
+      "id": "US-012",
+      "title": "Fight detail page - own response and fill form",
+      "description": "As a user, I want to view a fight's details and my own response.",
+      "acceptanceCriteria": [
+        "Route at /fights/$fightId",
+        "Shows fight name, date, participant names",
+        "Shows current user's response fields in full (facts, POV, intensity, seriousness, conclusion, fixed)",
+        "If current user has no response yet (tagged by someone else), show the response form to fill",
+        "Response form reuses same fields as Create Fight (intensity stars, seriousness stars, fixed slider, textareas)",
+        "Submitting the response form creates a new fightResponse for the current user",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": "Need a separate submitResponse mutation or extend createFight. The form fields for a response are the same as in Create Fight minus fight name/date/partners."
+    },
+    {
+      "id": "US-013",
+      "title": "Fight detail - reveal partner responses",
+      "description": "As a user, I want to reveal other participants' answers after filling my own.",
+      "acceptanceCriteria": [
+        "Partner responses section is collapsed/hidden by default",
+        "'Reveal partner answers' button visible only after current user has submitted their own response",
+        "Clicking reveal shows all partner responses alongside the user's",
+        "Each partner response shows: respondent name, facts, myPov, partnerPov, intensity, seriousness, conclusion, fixed",
+        "Reveal state is session-only (React state, not persisted to DB)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-014",
+      "title": "Edit own response",
+      "description": "As a user, I want to edit my response to a fight so I can update my thoughts over time.",
+      "acceptanceCriteria": [
+        "Edit button on fight detail page next to user's own response",
+        "Clicking edit opens the response form pre-filled with existing answers",
+        "Save calls updateResponse mutation which archives old version in revisions",
+        "Success toast notification after save",
+        "Cancel button to discard edits",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}
