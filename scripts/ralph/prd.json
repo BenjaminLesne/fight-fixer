@@ -132,8 +132,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 8,
-      "passes": false,
-      "notes": "Keep existing sidebar drawer pattern from Header.tsx. Use shadcn Button for 'New Fight'."
+      "passes": true,
+      "notes": "Installed 9 shadcn components. Header branding updated with Swords icon + 'Fight Fixer'. Sidebar nav with /fights link (active highlighted via activeProps) + New Fight button. _authenticated layout route redirects to /sign-in. Sign-in page with email/password + sign-up toggle. Sonner Toaster added to root. Placeholder routes for /fights, /fights/new, /fights/$fightId. Fixed sonner component to remove next-themes dependency."
     },
     {
       "id": "US-009",
