@@ -186,6 +186,51 @@ export const updateResponse = mutation({
   },
 })
 
+export const submitResponse = mutation({
+  args: {
+    fightId: v.id('fights'),
+    facts: v.string(),
+    myPov: v.string(),
+    partnerPov: v.string(),
+    intensity: v.number(),
+    seriousness: v.number(),
+    conclusion: v.string(),
+    fixed: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity()
+    if (!identity) throw new Error('Not authenticated')
+    const userId = identity.subject
+
+    const fight = await ctx.db.get(args.fightId)
+    if (!fight) throw new Error('Fight not found')
+
+    // Check user hasn't already responded
+    const existingResponses = await ctx.db
+      .query('fightResponses')
+      .withIndex('by_fightId', (q) => q.eq('fightId', args.fightId))
+      .collect()
+    if (existingResponses.some((r) => r.responderId === userId)) {
+      throw new Error('You have already responded to this fight')
+    }
+
+    const now = Date.now()
+    return await ctx.db.insert('fightResponses', {
+      fightId: args.fightId,
+      responderId: userId,
+      facts: args.facts,
+      myPov: args.myPov,
+      partnerPov: args.partnerPov,
+      intensity: args.intensity,
+      seriousness: args.seriousness,
+      conclusion: args.conclusion,
+      fixed: args.fixed,
+      createdAt: now,
+      updatedAt: now,
+    })
+  },
+})
+
 export const getFight = query({
   args: {
     fightId: v.id('fights'),
