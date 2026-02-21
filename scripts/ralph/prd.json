@@ -84,8 +84,8 @@
         "Typecheck passes"
       ],
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "convex/fights.ts with createFight mutation. Creates fight + participants + creator's response in one mutation. Uses identity.subject as userId."
     },
     {
       "id": "US-006",

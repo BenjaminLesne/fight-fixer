@@ -20,6 +20,7 @@ Feature: Fight Fixer MVP
 - tsconfig.json needs BOTH `@/*` and `#/*` paths — code uses `#/*` imports (package.json imports field)
 - Convex auth pattern: `const identity = await ctx.auth.getUserIdentity()` — userId is `identity.subject`
 - Convex mutations/queries: import `mutation`/`query` from `./_generated/server`, use `{args, handler}` pattern
+- Convex mutations are atomic — multiple inserts in one handler need no explicit transaction
 ---
 
 ## 2026-02-21 - US-001
@@ -85,4 +86,15 @@ Feature: Fight Fixer MVP
   - Convex queries return in insertion order — need JS sort for custom ordering (e.g., alphabetical)
   - Convex mutations/queries use `mutation({args, handler})` and `query({args, handler})` from `./_generated/server`
   - For ownership checks: fetch the record, compare createdBy with identity.subject
+---
+
+## 2026-02-21 - US-005
+- Created convex/fights.ts with createFight mutation
+- Accepts: name, date, participants (array of {type, id}), and all response fields (facts, myPov, partnerPov, intensity, seriousness, conclusion, fixed)
+- Creates fight record + fightParticipants entries + creator's fightResponse in one mutation
+- Validates authentication, returns new fightId
+- Files changed: convex/fights.ts
+- **Learnings for future iterations:**
+  - Convex mutations can insert multiple records across tables in one handler — no explicit transaction needed, mutations are atomic
+  - participants arg uses v.array(v.object({type, id})) pattern for typed arrays of objects
 ---
