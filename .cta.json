@@ -1,0 +1,30 @@
+{
+  "projectName": "fight-fixer",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "pnpm",
+  "includeExamples": false,
+  "tailwind": true,
+  "addOnOptions": {
+    "drizzle": {
+      "database": "postgresql"
+    }
+  },
+  "envVarValues": {
+    "CONVEX_DEPLOYMENT": "disciplined-chameleon-859",
+    "VITE_CONVEX_URL": "https://disciplined-chameleon-859.eu-west-1.convex.cloud"
+  },
+  "git": true,
+  "routerOnly": false,
+  "version": 1,
+  "framework": "react-cra",
+  "chosenAddOns": [
+    "eslint",
+    "nitro",
+    "better-auth",
+    "t3env",
+    "shadcn",
+    "drizzle",
+    "convex"
+  ]
+}
