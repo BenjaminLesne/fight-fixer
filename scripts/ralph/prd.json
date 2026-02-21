@@ -99,8 +99,8 @@
         "Typecheck passes"
       ],
       "priority": 6,
-      "passes": false,
-      "notes": "To get participant names, join with contacts table (for type='contact') or user identity (for type='user')."
+      "passes": true,
+      "notes": "convex/fights.ts: getMyFights (creator OR participant, sorted date desc, includes participant names + creator's intensity/fixed) and getFight (full details + participants with names + responses with responder names). Uses authComponent.getAnyUserById for user name lookups."
     },
     {
       "id": "US-007",

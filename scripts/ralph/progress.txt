@@ -21,6 +21,8 @@ Feature: Fight Fixer MVP
 - Convex auth pattern: `const identity = await ctx.auth.getUserIdentity()` — userId is `identity.subject`
 - Convex mutations/queries: import `mutation`/`query` from `./_generated/server`, use `{args, handler}` pattern
 - Convex mutations are atomic — multiple inserts in one handler need no explicit transaction
+- `authComponent.getAnyUserById(ctx, userId)` to look up any user's info (name, email) — works in queries and mutations
+- participantId is v.string() — cast to `Id<'contacts'>` when using ctx.db.get() for contact lookups
 ---
 
 ## 2026-02-21 - US-001
@@ -97,4 +99,19 @@ Feature: Fight Fixer MVP
 - **Learnings for future iterations:**
   - Convex mutations can insert multiple records across tables in one handler — no explicit transaction needed, mutations are atomic
   - participants arg uses v.array(v.object({type, id})) pattern for typed arrays of objects
+---
+
+## 2026-02-21 - US-006
+- Implemented getMyFights query: returns fights where user is creator OR participant, sorted by date desc
+- Each fight includes: name, date, participantNames array, creator's intensity and fixed values
+- Implemented getFight query: returns full fight details + participants with names + all responses with responder names
+- Both queries validate authentication via ctx.auth.getUserIdentity()
+- User name lookups via authComponent.getAnyUserById(ctx, userId) from @convex-dev/better-auth
+- Contact name lookups via ctx.db.get() with participantId cast to Id<'contacts'>
+- Files changed: convex/fights.ts
+- **Learnings for future iterations:**
+  - `authComponent.getAnyUserById(ctx, id)` looks up any user by Better Auth user ID — works in both queries and mutations
+  - participantId stored as v.string() needs `as Id<'contacts'>` cast when using ctx.db.get() for contacts
+  - To merge fights from two sources (creator + participant), use a Set of IDs to deduplicate
+  - Convex query handlers support calling component queries via ctx.runQuery internally
 ---
