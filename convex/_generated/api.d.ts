@@ -13,7 +13,9 @@ import type {
   FilterApi,
   FunctionReference,
 } from 'convex/server'
-import type * as todos from '../todos.js'
+import type * as auth from '../auth.js'
+import type * as http from '../http.js'
+import type { ComponentApi as BetterAuthComponentApi } from '@convex-dev/better-auth/dist/component/_generated/component.js'
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -24,7 +26,8 @@ import type * as todos from '../todos.js'
  * ```
  */
 declare const fullApi: ApiFromModules<{
-  todos: typeof todos
+  auth: typeof auth
+  http: typeof http
 }>
 export declare const api: FilterApi<
   typeof fullApi,
@@ -34,3 +37,7 @@ export declare const internal: FilterApi<
   typeof fullApi,
   FunctionReference<any, 'internal'>
 >
+
+export declare const components: {
+  betterAuth: BetterAuthComponentApi
+}

@@ -5,12 +5,51 @@ Feature: Fight Fixer MVP
 ## Codebase Patterns
 - TanStack Start with file-based routing in src/routes/
 - Convex for real-time database — schema in convex/schema.ts, functions in convex/*.ts
-- Better Auth for authentication — server config in src/lib/auth.ts, client in src/lib/auth-client.ts
+- Better Auth for authentication — server config in convex/auth.ts, client in src/lib/auth-client.ts, TanStack Start helpers in src/lib/auth-server.ts
 - Auth API handler at src/routes/api/auth/$.ts (catch-all route)
 - Shadcn/ui with components.json configured — use `pnpm dlx shadcn@latest add <component>`
 - Path alias `#/*` maps to `./src/*` (NOT `@/*`)
-- ConvexProvider wraps app in src/integrations/convex/provider.tsx
+- ConvexBetterAuthProvider wraps app in src/routes/__root.tsx (replaces plain ConvexProvider)
+- Convex component config in convex/convex.config.ts — registers betterAuth component
+- convex/_generated/ is excluded from ESLint via eslint.config.js ignores
 - Header component with sidebar drawer in src/components/Header.tsx
 - Tailwind CSS v4 via @tailwindcss/vite plugin
 - Vite 7 + React 19 + TypeScript strict mode
+- tsconfig.json needs BOTH `@/*` and `#/*` paths — code uses `#/*` imports (package.json imports field)
+---
+
+## 2026-02-21 - US-001
+- Removed Drizzle ORM, drizzle-kit, pg, @types/pg from dependencies
+- Deleted src/db/ directory, drizzle.config.ts, convex/todos.ts
+- Removed db:* scripts from package.json
+- Cleared demo tables from convex/schema.ts (now empty defineSchema)
+- Replaced TanStack Start demo landing page with Fight Fixer placeholder
+- Fixed pre-existing issues: added #/* path to tsconfig.json, fixed stale /demo/better-auth route link
+- Files changed: package.json, pnpm-lock.yaml, tsconfig.json, convex/schema.ts, convex/todos.ts, drizzle.config.ts, src/db/*, src/routes/index.tsx, src/integrations/better-auth/header-user.tsx
+- **Learnings for future iterations:**
+  - The `#/*` import alias is defined in package.json `imports` field — TypeScript needs it in tsconfig `paths` too
+  - The header-user.tsx sign-in link pointed to /demo/better-auth which doesn't exist — changed to /
+  - better-auth is currently stateless (no DB adapter) — auth data is not persisted yet
+---
+
+## 2026-02-21 - US-002
+- Set up @convex-dev/better-auth component with Convex adapter
+- Created convex/auth.config.ts (getAuthConfigProvider for ctx.auth.getUserIdentity())
+- Created convex/auth.ts (betterAuth with Convex DB adapter, emailAndPassword enabled, getCurrentUser query)
+- Created convex/convex.config.ts (registers betterAuth component)
+- Created convex/http.ts (HTTP router with auth routes)
+- Created src/lib/auth-server.ts (convexBetterAuthReactStart helpers for TanStack Start SSR)
+- Updated src/lib/auth-client.ts with convexClient() plugin
+- Updated src/routes/__root.tsx to use ConvexBetterAuthProvider with SSR token
+- Updated src/router.tsx with ConvexProvider wrapper
+- Updated vite.config.ts with SSR noExternal for @convex-dev/better-auth
+- Deleted old src/lib/auth.ts (replaced by convex/auth.ts + auth-server.ts)
+- Fixed eslint.config.js to ignore convex/_generated/ (generated .js files caused parser errors)
+- Fixed unnecessary optional chain lint error in header-user.tsx
+- Files changed: convex/auth.config.ts, convex/auth.ts, convex/convex.config.ts, convex/http.ts, src/lib/auth-server.ts, src/lib/auth-client.ts, src/lib/auth.ts (deleted), src/routes/__root.tsx, src/router.tsx, src/integrations/convex/provider.tsx, vite.config.ts, eslint.config.js, package.json, pnpm-lock.yaml, convex/_generated/api.d.ts, convex/_generated/api.js
+- **Learnings for future iterations:**
+  - @convex-dev/better-auth manages its own tables via the component — no need to add auth tables to convex/schema.ts
+  - The component exposes `authComponent.adapter(ctx)` for the database adapter and `authComponent.getAuthUser(ctx)` for user queries
+  - ConvexBetterAuthProvider needs initialToken from SSR for hydration — use createServerFn + getToken()
+  - convex/_generated/ .js files must be excluded from ESLint when using typed-linting (parserOptions.project)
 ---

@@ -19,8 +19,8 @@
         "Typecheck passes"
       ],
       "priority": 1,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Also fixed pre-existing tsconfig #/* path alias and stale /demo/better-auth route link."
     },
     {
       "id": "US-002",
@@ -36,8 +36,8 @@
         "Typecheck passes"
       ],
       "priority": 2,
-      "passes": false,
-      "notes": "Check @convex-dev/better-auth docs for exact setup. Current auth is stateless (no DB adapter). BETTER_AUTH_SECRET env var exists but is empty."
+      "passes": true,
+      "notes": "Auth now uses Convex adapter. Old src/lib/auth.ts replaced by convex/auth.ts + src/lib/auth-server.ts. ConvexBetterAuthProvider wraps app in __root.tsx. ESLint config updated to ignore convex/_generated/."
     },
     {
       "id": "US-003",

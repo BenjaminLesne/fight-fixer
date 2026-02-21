@@ -1,4 +1,6 @@
-Welcome to your new TanStack Start app! 
+Welcome to your new TanStack Start app!
+
+**Convex Dashboard:** https://dashboard.convex.dev/t/benjaminlesne/fight-fixer/disciplined-chameleon-859
 
 # Getting Started
 
