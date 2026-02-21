@@ -208,8 +208,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 12,
-      "passes": false,
-      "notes": "Need a separate submitResponse mutation or extend createFight. The form fields for a response are the same as in Create Fight minus fight name/date/partners."
+      "passes": true,
+      "notes": "submitResponse mutation in convex/fights.ts validates auth + no duplicate response. Fight detail page shows fight header (name, date, participants), own response display (read-only StarRating + text fields), or response form if user hasn't responded yet. Form reuses same fields as Create Fight minus fight name/date/partners. authClient.useSession() for current user ID matching."
     },
     {
       "id": "US-013",
@@ -225,8 +225,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 13,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Partner responses hidden by default. Reveal button visible only after user submits own response. PartnerResponseDisplay component shows all fields with relabeled POV headers (Their point of view / How they see your point of view). Session-only React state for reveal toggle. No backend changes needed — getFight already returns all responses."
     },
     {
       "id": "US-014",

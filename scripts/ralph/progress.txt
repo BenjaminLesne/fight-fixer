@@ -38,6 +38,8 @@ Feature: Fight Fixer MVP
 - Convex mutations from frontend: `useConvexMutation(api.module.fn)` from `@convex-dev/react-query`
 - Combine `convexQuery` + `useConvexMutation` into single import from `@convex-dev/react-query` to avoid ESLint no-duplicates
 - PartnerCombobox reusable component at src/components/partner-combobox.tsx — multi-select with inline contact creation
+- Frontend current user ID: `authClient.useSession()` → `session?.user.id` — matches `identity.subject` from Convex auth
+- StarRating supports `readOnly` prop for display contexts (no button wrappers)
 ---
 
 ## 2026-02-21 - US-001
@@ -218,4 +220,34 @@ Feature: Fight Fixer MVP
   - @convex-dev/better-auth has no listUsers/getAllUsers API — only getAnyUserById for individual lookups
   - Shadcn Command uses cmdk under the hood — set shouldFilter={false} for manual filtering
   - Participants managed as React state outside react-hook-form since it's a dynamic list, not a simple field
+---
+
+## 2026-02-21 - US-012
+- Created submitResponse mutation in convex/fights.ts: validates auth, checks no duplicate response, inserts fightResponse
+- Built fight detail page at /fights/$fightId with Suspense + useSuspenseQuery
+- Fight header shows name, date (formatted), participant names with icons
+- If current user has a response: displays read-only view with text fields + StarRating (readOnly mode) + fixed badge
+- If current user has no response: shows response form (same fields as Create Fight minus fight name/date/partners)
+- Added readOnly prop to StarRating component (renders Star icons without button wrappers)
+- Used authClient.useSession() to get current user ID for response matching
+- Files changed: convex/fights.ts, src/components/star-rating.tsx, src/routes/_authenticated/fights/$fightId.tsx
+- **Learnings for future iterations:**
+  - `authClient.useSession()` returns `{ data: session }` where session has `user.id` — this matches `identity.subject` from Convex auth
+  - When session exists, `user` is non-nullable — use `session?.user.id` not `session?.user?.id` (ESLint @typescript-eslint/no-unnecessary-condition)
+  - StarRating readOnly mode: render plain Star icons without button wrapper, keeps component reusable for display contexts
+  - Response form for detail page is same as Create Fight form minus fight name/date/partner fields
+---
+
+## 2026-02-21 - US-013
+- Added partner response reveal feature to fight detail page
+- PartnerResponseDisplay component shows responder name, all text fields, ratings (StarRating readOnly + fixed badge)
+- Relabeled POV fields for partner context: "Their point of view" / "How they see your point of view"
+- Reveal button with Eye icon + count, visible only when user has own response and partner responses exist
+- Reveal state is session-only React state (useState)
+- No backend changes needed — getFight already returns all responses with responder names
+- Files changed: src/routes/_authenticated/fights/$fightId.tsx, scripts/ralph/prd.json, scripts/ralph/progress.txt
+- **Learnings for future iterations:**
+  - getFight query already returns all responses for all participants — no need to add a separate query for partner responses
+  - Partner POV labels should be reframed from the partner's perspective ("Their point of view" not "My point of view")
+  - PartnerResponseDisplay combines text fields and ratings in a single Card (vs two Cards for own response) — more compact for multiple responses
 ---

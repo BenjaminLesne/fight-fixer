@@ -23,7 +23,7 @@ import {
 } from '#/components/ui/card'
 import { StarRating } from '#/components/star-rating'
 import { toast } from 'sonner'
-import { CalendarDays, Users } from 'lucide-react'
+import { CalendarDays, Eye, Users } from 'lucide-react'
 
 export const Route = createFileRoute('/_authenticated/fights/$fightId')({
   component: FightDetailPage,
@@ -94,9 +94,13 @@ function FightDetail({ fightId }: { fightId: Id<'fights'> }) {
   )
   const { data: session } = authClient.useSession()
   const currentUserId = session?.user.id
+  const [revealed, setRevealed] = useState(false)
 
   const myResponse = fight.responses.find(
     (r) => r.responderId === currentUserId
+  )
+  const partnerResponses = fight.responses.filter(
+    (r) => r.responderId !== currentUserId
   )
 
   return (
@@ -124,6 +128,32 @@ function FightDetail({ fightId }: { fightId: Id<'fights'> }) {
         <ResponseDisplay response={myResponse} />
       ) : (
         <ResponseForm fightId={fightId} />
+      )}
+
+      {/* Partner responses - only visible after user has submitted their own */}
+      {myResponse && partnerResponses.length > 0 && (
+        <>
+          <Separator className="my-6" />
+          {revealed ? (
+            <div className="flex flex-col gap-6">
+              {partnerResponses.map((r) => (
+                <PartnerResponseDisplay
+                  key={r._id}
+                  response={r}
+                />
+              ))}
+            </div>
+          ) : (
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => setRevealed(true)}
+            >
+              <Eye size={16} className="mr-2" />
+              Reveal partner answers ({partnerResponses.length})
+            </Button>
+          )}
+        </>
       )}
     </div>
   )
@@ -217,6 +247,91 @@ function ResponseDisplay({
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+function PartnerResponseDisplay({
+  response,
+}: {
+  response: {
+    responderName: string
+    facts: string
+    myPov: string
+    partnerPov: string
+    intensity: number
+    seriousness: number
+    conclusion: string
+    fixed: number
+  }
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{response.responderName}'s Response</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div>
+          <Label className="text-muted-foreground text-xs">Facts</Label>
+          <p className="mt-1 whitespace-pre-wrap">{response.facts}</p>
+        </div>
+        {response.myPov && (
+          <div>
+            <Label className="text-muted-foreground text-xs">
+              Their point of view
+            </Label>
+            <p className="mt-1 whitespace-pre-wrap">{response.myPov}</p>
+          </div>
+        )}
+        {response.partnerPov && (
+          <div>
+            <Label className="text-muted-foreground text-xs">
+              How they see your point of view
+            </Label>
+            <p className="mt-1 whitespace-pre-wrap">{response.partnerPov}</p>
+          </div>
+        )}
+        {response.conclusion && (
+          <div>
+            <Label className="text-muted-foreground text-xs">
+              Conclusion
+            </Label>
+            <p className="mt-1 whitespace-pre-wrap">{response.conclusion}</p>
+          </div>
+        )}
+
+        <Separator />
+
+        <div className="flex flex-col gap-3">
+          <div>
+            <Label className="text-muted-foreground text-xs">Intensity</Label>
+            <StarRating
+              value={response.intensity}
+              labels={INTENSITY_LABELS}
+              readOnly
+            />
+          </div>
+          <div>
+            <Label className="text-muted-foreground text-xs">Seriousness</Label>
+            <StarRating
+              value={response.seriousness}
+              labels={SERIOUSNESS_LABELS}
+              readOnly
+            />
+          </div>
+          <div>
+            <Label className="text-muted-foreground text-xs">Fixed</Label>
+            <div className="flex items-center gap-2 mt-1">
+              <Badge variant={response.fixed >= 4 ? 'default' : 'secondary'}>
+                {response.fixed}/5
+              </Badge>
+              <span className="text-sm text-muted-foreground">
+                {FIXED_LABELS[response.fixed]}
+              </span>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   )
 }
 
