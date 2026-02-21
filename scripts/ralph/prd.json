@@ -242,8 +242,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 14,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Edit button on ResponseDisplay header. ResponseForm refactored to support both create and edit modes via optional editResponseId + initialValues props. Edit mode calls updateResponse mutation (archives to revisions). Cancel button + success toast. No backend changes needed."
     }
   ]
 }

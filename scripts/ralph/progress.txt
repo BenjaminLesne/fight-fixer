@@ -40,6 +40,7 @@ Feature: Fight Fixer MVP
 - PartnerCombobox reusable component at src/components/partner-combobox.tsx — multi-select with inline contact creation
 - Frontend current user ID: `authClient.useSession()` → `session?.user.id` — matches `identity.subject` from Convex auth
 - StarRating supports `readOnly` prop for display contexts (no button wrappers)
+- ResponseForm supports both create and edit modes — pass `editResponseId` + `initialValues` for edit, omit for create
 ---
 
 ## 2026-02-21 - US-001
@@ -250,4 +251,20 @@ Feature: Fight Fixer MVP
   - getFight query already returns all responses for all participants — no need to add a separate query for partner responses
   - Partner POV labels should be reframed from the partner's perspective ("Their point of view" not "My point of view")
   - PartnerResponseDisplay combines text fields and ratings in a single Card (vs two Cards for own response) — more compact for multiple responses
+---
+
+## 2026-02-21 - US-014
+- Added Edit button (Pencil icon) to ResponseDisplay card header
+- Refactored ResponseForm to support both create and edit modes via optional `editResponseId` + `initialValues` props
+- Edit mode: pre-fills form with existing response values, calls updateResponse mutation (archives to fightResponseRevisions)
+- Cancel button shown in edit mode to discard changes
+- Success toast: "Response updated" for edit, "Response submitted" for create
+- Submit button label changes contextually: "Save Changes" / "Saving..." vs "Submit Response" / "Submitting..."
+- `isEditing` state managed in FightDetail component, toggled by Edit button and Cancel/Save actions
+- No backend changes needed — updateResponse mutation already existed from US-007
+- Files changed: src/routes/_authenticated/fights/$fightId.tsx, scripts/ralph/prd.json, scripts/ralph/progress.txt
+- **Learnings for future iterations:**
+  - ResponseForm is now reusable for both create and edit — pass `editResponseId` + `initialValues` for edit mode, omit for create mode
+  - useConvexMutation can be called conditionally in the submit handler — both mutations declared at component level, only one used per submit
+  - CardHeader with `flex flex-row items-center justify-between` for inline title + action button pattern
 ---

@@ -23,7 +23,7 @@ import {
 } from '#/components/ui/card'
 import { StarRating } from '#/components/star-rating'
 import { toast } from 'sonner'
-import { CalendarDays, Eye, Users } from 'lucide-react'
+import { CalendarDays, Eye, Pencil, Users } from 'lucide-react'
 
 export const Route = createFileRoute('/_authenticated/fights/$fightId')({
   component: FightDetailPage,
@@ -95,6 +95,7 @@ function FightDetail({ fightId }: { fightId: Id<'fights'> }) {
   const { data: session } = authClient.useSession()
   const currentUserId = session?.user.id
   const [revealed, setRevealed] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
 
   const myResponse = fight.responses.find(
     (r) => r.responderId === currentUserId
@@ -125,7 +126,28 @@ function FightDetail({ fightId }: { fightId: Id<'fights'> }) {
       <Separator className="my-6" />
 
       {myResponse ? (
-        <ResponseDisplay response={myResponse} />
+        isEditing ? (
+          <ResponseForm
+            fightId={fightId}
+            editResponseId={myResponse._id}
+            initialValues={{
+              facts: myResponse.facts,
+              myPov: myResponse.myPov,
+              partnerPov: myResponse.partnerPov,
+              conclusion: myResponse.conclusion,
+              intensity: myResponse.intensity,
+              seriousness: myResponse.seriousness,
+              fixed: myResponse.fixed,
+            }}
+            onCancel={() => setIsEditing(false)}
+            onSaved={() => setIsEditing(false)}
+          />
+        ) : (
+          <ResponseDisplay
+            response={myResponse}
+            onEdit={() => setIsEditing(true)}
+          />
+        )
       ) : (
         <ResponseForm fightId={fightId} />
       )}
@@ -161,6 +183,7 @@ function FightDetail({ fightId }: { fightId: Id<'fights'> }) {
 
 function ResponseDisplay({
   response,
+  onEdit,
 }: {
   response: {
     facts: string
@@ -171,12 +194,19 @@ function ResponseDisplay({
     conclusion: string
     fixed: number
   }
+  onEdit?: () => void
 }) {
   return (
     <div className="flex flex-col gap-6">
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base">My Response</CardTitle>
+          {onEdit && (
+            <Button variant="ghost" size="sm" onClick={onEdit}>
+              <Pencil size={14} className="mr-1.5" />
+              Edit
+            </Button>
+          )}
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div>
@@ -335,9 +365,23 @@ function PartnerResponseDisplay({
   )
 }
 
-function ResponseForm({ fightId }: { fightId: Id<'fights'> }) {
+function ResponseForm({
+  fightId,
+  editResponseId,
+  initialValues,
+  onCancel,
+  onSaved,
+}: {
+  fightId: Id<'fights'>
+  editResponseId?: Id<'fightResponses'>
+  initialValues?: ResponseFormValues
+  onCancel?: () => void
+  onSaved?: () => void
+}) {
   const [submitting, setSubmitting] = useState(false)
   const submitResponse = useConvexMutation(api.fights.submitResponse)
+  const updateResponse = useConvexMutation(api.fights.updateResponse)
+  const isEdit = !!editResponseId
 
   const {
     register,
@@ -347,7 +391,7 @@ function ResponseForm({ fightId }: { fightId: Id<'fights'> }) {
     formState: { errors },
   } = useForm<ResponseFormValues>({
     resolver: zodResolver(responseFormSchema),
-    defaultValues: {
+    defaultValues: initialValues ?? {
       facts: '',
       myPov: '',
       partnerPov: '',
@@ -363,20 +407,35 @@ function ResponseForm({ fightId }: { fightId: Id<'fights'> }) {
   const onSubmit = async (data: ResponseFormValues) => {
     setSubmitting(true)
     try {
-      await submitResponse({
-        fightId,
-        facts: data.facts,
-        myPov: data.myPov,
-        partnerPov: data.partnerPov,
-        intensity: data.intensity,
-        seriousness: data.seriousness,
-        conclusion: data.conclusion,
-        fixed: data.fixed,
-      })
-      toast.success('Response submitted')
+      if (isEdit) {
+        await updateResponse({
+          fightResponseId: editResponseId,
+          facts: data.facts,
+          myPov: data.myPov,
+          partnerPov: data.partnerPov,
+          intensity: data.intensity,
+          seriousness: data.seriousness,
+          conclusion: data.conclusion,
+          fixed: data.fixed,
+        })
+        toast.success('Response updated')
+        onSaved?.()
+      } else {
+        await submitResponse({
+          fightId,
+          facts: data.facts,
+          myPov: data.myPov,
+          partnerPov: data.partnerPov,
+          intensity: data.intensity,
+          seriousness: data.seriousness,
+          conclusion: data.conclusion,
+          fixed: data.fixed,
+        })
+        toast.success('Response submitted')
+      }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Failed to submit response'
+        error instanceof Error ? error.message : 'Failed to save response'
       )
     } finally {
       setSubmitting(false)
@@ -525,9 +584,28 @@ function ResponseForm({ fightId }: { fightId: Id<'fights'> }) {
         </CardContent>
       </Card>
 
-      <Button type="submit" size="lg" disabled={submitting}>
-        {submitting ? 'Submitting...' : 'Submit Response'}
-      </Button>
+      <div className="flex gap-3">
+        <Button type="submit" size="lg" className="flex-1" disabled={submitting}>
+          {submitting
+            ? isEdit
+              ? 'Saving...'
+              : 'Submitting...'
+            : isEdit
+              ? 'Save Changes'
+              : 'Submit Response'}
+        </Button>
+        {onCancel && (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={onCancel}
+            disabled={submitting}
+          >
+            Cancel
+          </Button>
+        )}
+      </div>
     </form>
   )
 }
