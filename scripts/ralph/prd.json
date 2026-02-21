@@ -170,8 +170,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 10,
-      "passes": false,
-      "notes": "Star rating: use lucide-react Star icon, filled/unfilled states. Form does NOT submit yet - that comes in US-011."
+      "passes": true,
+      "notes": "Star rating: use lucide-react Star icon, filled/unfilled states. Form does NOT submit yet - that comes in US-011. react-hook-form + zod resolver for validation. StarRating reusable component in src/components/star-rating.tsx. Shadcn Slider for fixed field. Form cards: Details, What happened, Ratings."
     },
     {
       "id": "US-011",

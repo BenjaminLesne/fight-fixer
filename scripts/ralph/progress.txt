@@ -31,6 +31,10 @@ Feature: Fight Fixer MVP
 - convex/_generated/api.d.ts must be manually updated to include new modules (contacts, fights) when `convex dev` can't run — add `import type * as moduleName from '../moduleName.js'` + entry in `ApiFromModules`
 - Convex API import from frontend: `import { api } from '../../../../convex/_generated/api'` (relative path from route files)
 - Use Suspense boundary around components that call useSuspenseQuery — provide Skeleton fallback
+- react-hook-form + @hookform/resolvers for form state + zod validation — use `useForm<T>({ resolver: zodResolver(schema) })`
+- Custom StarRating component at src/components/star-rating.tsx — reusable for intensity/seriousness fields
+- For controlled form fields (StarRating, Slider), use react-hook-form `Controller` component
+- Zod `.default()` creates optional input types that conflict with useForm — use plain strings with defaultValues instead
 ---
 
 ## 2026-02-21 - US-001
@@ -172,4 +176,23 @@ Feature: Fight Fixer MVP
   - `useSuspenseQuery(convexQuery(api.module.fn, {}))` is the pattern for Convex queries in TanStack Start
   - Wrap useSuspenseQuery components in Suspense with Skeleton fallback
   - Browser verification requires running Convex backend — sign-up/sign-in won't work without it
+---
+
+## 2026-02-21 - US-010
+- Implemented Create Fight form page at /fights/new with react-hook-form + zod validation
+- Installed react-hook-form, @hookform/resolvers, shadcn slider component
+- Created reusable StarRating component (src/components/star-rating.tsx) with lucide Star icons
+- Form fields: fight name (text, required, max 200), date (datetime-local, default now), facts (textarea, required, max 5000), myPov/partnerPov/conclusion (textareas, max 5000)
+- Intensity: 1-5 star rating (calm → screaming labels)
+- Seriousness: 1-5 star rating (trivial → crisis labels)
+- Fixed: 1-5 slider with Shadcn Slider (totally disagree → totally agree labels)
+- Form organized in 3 cards: Details, What happened, Ratings
+- Validation error messages displayed below each field
+- Submit button present but handler is a no-op (US-011 handles submission)
+- Files changed: package.json, pnpm-lock.yaml, src/routes/_authenticated/fights/new.tsx, src/components/star-rating.tsx, src/components/ui/slider.tsx
+- **Learnings for future iterations:**
+  - Zod `.default('')` makes the *input* type optional (`string | undefined`), which conflicts with useForm's type expectations — use plain `.string()` with defaultValues instead
+  - react-hook-form Controller is needed for custom controlled components (StarRating, Slider) — `register()` only works for native form elements
+  - Shadcn Slider value/onValueChange uses arrays (e.g., `value={[field.value]}`, `onValueChange={([v]) => ...}`)
+  - Browser verification blocked without Convex backend — manual verification needed
 ---
