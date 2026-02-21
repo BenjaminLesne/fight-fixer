@@ -18,6 +18,8 @@ Feature: Fight Fixer MVP
 - Tailwind CSS v4 via @tailwindcss/vite plugin
 - Vite 7 + React 19 + TypeScript strict mode
 - tsconfig.json needs BOTH `@/*` and `#/*` paths — code uses `#/*` imports (package.json imports field)
+- Convex auth pattern: `const identity = await ctx.auth.getUserIdentity()` — userId is `identity.subject`
+- Convex mutations/queries: import `mutation`/`query` from `./_generated/server`, use `{args, handler}` pattern
 ---
 
 ## 2026-02-21 - US-001
@@ -69,4 +71,18 @@ Feature: Fight Fixer MVP
   - Use `v.union(v.literal('a'), v.literal('b'))` for string enum fields in Convex
   - `v.optional()` for nullable fields
   - Cannot run `convex codegen` or `convex dev` without cloud auth — typecheck is sufficient for schema validation in agent context
+---
+
+## 2026-02-21 - US-004
+- Created convex/contacts.ts with createContact mutation, getMyContacts query, linkContactToUser mutation
+- createContact: inserts contact with name + createdBy from auth identity
+- getMyContacts: queries by_createdBy index, sorts by name in JS
+- linkContactToUser: validates ownership before patching linkedUserId
+- All functions validate authentication via ctx.auth.getUserIdentity()
+- Files changed: convex/contacts.ts
+- **Learnings for future iterations:**
+  - ctx.auth.getUserIdentity() returns object with `subject` as the userId string
+  - Convex queries return in insertion order — need JS sort for custom ordering (e.g., alphabetical)
+  - Convex mutations/queries use `mutation({args, handler})` and `query({args, handler})` from `./_generated/server`
+  - For ownership checks: fetch the record, compare createdBy with identity.subject
 ---

@@ -69,8 +69,8 @@
         "Typecheck passes"
       ],
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "convex/contacts.ts with createContact, getMyContacts (sorted by name), linkContactToUser. All validate auth via ctx.auth.getUserIdentity(). Uses identity.subject as userId."
     },
     {
       "id": "US-005",
